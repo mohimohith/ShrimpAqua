@@ -1,0 +1,109 @@
+{
+  "database": {
+    "path": "data/shrimp_counting.db",
+    "backup_interval_hours": 24,
+    "max_connections": 10
+  },
+  "storage": {
+    "base_path": "data",
+    "upload_dir": "data/uploads",
+    "results_dir": "data/results",
+    "temp_dir": "data/temp",
+    "max_file_size_mb": 500,
+    "cleanup_age_days": 30
+  },
+  "video": {
+    "supported_formats": [".mp4", ".avi", ".mov", ".mkv", ".wmv", ".flv", ".webm"],
+    "max_duration_seconds": 3600,
+    "min_resolution": [320, 240],
+    "max_resolution": [3840, 2160],
+    "default_fps": 30,
+    "default_frame_skip": 1
+  },
+  "model": {
+    "weights_path": "models/yolov8n.pt",
+    "confidence_threshold": 0.5,
+    "iou_threshold": 0.5,
+    "device": "auto",
+    "batch_size": 1,
+    "image_size": [640, 640]
+  },
+  "tracking": {
+    "track_buffer": 30,
+    "match_threshold": 0.8,
+    "max_age": 30,
+    "min_hits": 3,
+    "feature_extractor": "resnet50"
+  },
+  "counting": {
+    "temporal_window_size": 10,
+    "smoothing_factor": 0.8,
+    "enable_duplicate_removal": true,
+    "enable_temporal_averaging": true,
+    "min_track_lifetime": 5,
+    "max_count_variance": 0.1
+  },
+  "api": {
+    "host": "0.0.0.0",
+    "port": 5000,
+    "debug": false,
+    "secret_key": "your-secret-key-here",
+    "max_upload_size": 500,
+    "allowed_origins": ["http://localhost:3000", "http://127.0.0.1:3000"],
+    "rate_limits": ["100 per hour", "10 per minute"],
+    "jwt_secret": "your-jwt-secret-here"
+  },
+  "worker": {
+    "max_concurrent_jobs": 4,
+    "job_timeout_minutes": 60,
+    "retry_attempts": 3,
+    "retry_delay_seconds": 30,
+    "queue_timeout_seconds": 300
+  },
+  "logging": {
+    "level": "INFO",
+    "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    "file_path": "logs/shrimp_counting.log",
+    "max_file_size_mb": 100,
+    "backup_count": 5,
+    "console_output": true
+  },
+  "monitoring": {
+    "enable_metrics": true,
+    "metrics_interval_seconds": 30,
+    "cpu_threshold_percent": 80,
+    "memory_threshold_percent": 80,
+    "disk_threshold_percent": 90,
+    "alert_email": "admin@example.com"
+  },
+  "notifications": {
+    "enabled": false,
+    "email_smtp_server": "smtp.example.com",
+    "email_smtp_port": 587,
+    "email_username": "your-email@example.com",
+    "email_password": "your-email-password",
+    "email_recipients": ["admin@example.com"]
+  },
+  "security": {
+    "enable_cors": true,
+    "cors_origins": ["http://localhost:3000"],
+    "enable_rate_limiting": true,
+    "rate_limit_storage": "memory",
+    "enable_authentication": false,
+    "auth_type": "jwt"
+  },
+  "performance": {
+    "enable_caching": true,
+    "cache_type": "redis",
+    "cache_timeout_seconds": 300,
+    "enable_compression": true,
+    "compression_level": 6,
+    "max_memory_usage_mb": 2048
+  },
+  "development": {
+    "enable_debug": false,
+    "enable_profiling": false,
+    "profile_output": "logs/profile.prof",
+    "test_mode": false
+  }
+}

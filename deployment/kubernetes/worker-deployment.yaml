@@ -1,0 +1,300 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shrimp-worker
+  namespace: shrimp-counting
+  labels:
+    app: shrimp-worker
+    component: worker
+    version: v1
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: shrimp-worker
+      component: worker
+  template:
+    metadata:
+      labels:
+        app: shrimp-worker
+        component: worker
+        version: v1
+    spec:
+      containers:
+      - name: shrimp-worker
+        image: shrimp-counting/worker:latest
+        imagePullPolicy: Always
+        command: ["celery", "-A", "workers.celery_worker.celery_app", "worker", "--loglevel=info", "--concurrency=4", "--max-tasks-per-child=100"]
+        env:
+        - name: ENVIRONMENT
+          value: "production"
+        - name: REDIS_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: shrimp-counting-config
+              key: REDIS_HOST
+        - name: REDIS_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: shrimp-counting-config
+              key: REDIS_PORT
+        - name: REDIS_DB
+          valueFrom:
+            configMapKeyRef:
+              name: shrimp-counting-config
+              key: REDIS_DB
+        - name: POSTGRES_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: shrimp-counting-config
+              key: POSTGRES_HOST
+        - name: POSTGRES_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: shrimp-counting-config
+              key: POSTGRES_PORT
+        - name: POSTGRES_DB
+          valueFrom:
+            configMapKeyRef:
+              name: shrimp-counting-config
+              key: POSTGRES_DB
+        - name: POSTGRES_USER
+          valueFrom:
+            configMapKeyRef:
+              name: shrimp-counting-config
+              key: POSTGRES_USER
+        - name: CELERY_BROKER_URL
+          valueFrom:
+            configMapKeyRef:
+              name: shrimp-counting-config
+              key: CELERY_BROKER_URL
+        - name: CELERY_RESULT_BACKEND
+          valueFrom:
+            configMapKeyRef:
+              name: shrimp-counting-config
+              key: CELERY_RESULT_BACKEND
+        - name: DATABASE_URL
+          valueFrom:
+            configMapKeyRef:
+              name: shrimp-counting-config
+              key: DATABASE_URL
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: shrimp-counting-secrets
+              key: postgres-password
+        - name: MODEL_PATH
+          valueFrom:
+            configMapKeyRef:
+              name: shrimp-counting-config
+              key: MODEL_PATH
+        - name: CONFIDENCE_THRESHOLD
+          valueFrom:
+            configMapKeyRef:
+              name: shrimp-counting-config
+              key: CONFIDENCE_THRESHOLD
+        - name: IOU_THRESHOLD
+          valueFrom:
+            configMapKeyRef:
+              name: shrimp-counting-config
+              key: IOU_THRESHOLD
+        - name: BATCH_SIZE
+          valueFrom:
+            configMapKeyRef:
+              name: shrimp-counting-config
+              key: BATCH_SIZE
+        - name: IMAGE_SIZE
+          valueFrom:
+            configMapKeyRef:
+              name: shrimp-counting-config
+              key: IMAGE_SIZE
+        volumeMounts:
+        - name: config-volume
+          mountPath: /app/config
+          readOnly: true
+        - name: storage-volume
+          mountPath: /app/data
+        - name: models-volume
+          mountPath: /app/models
+        - name: logs-volume
+          mountPath: /app/logs
+        resources:
+          requests:
+            memory: "2Gi"
+            cpu: "1000m"
+            nvidia.com/gpu: 1
+          limits:
+            memory: "8Gi"
+            cpu: "4000m"
+            nvidia.com/gpu: 1
+        livenessProbe:
+          exec:
+            command:
+            - /bin/sh
+            - -c
+            - "celery -A workers.celery_worker.celery_app inspect ping --timeout=5"
+          initialDelaySeconds: 60
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          exec:
+            command:
+            - /bin/sh
+            - -c
+            - "celery -A workers.celery_worker.celery_app inspect active --timeout=5"
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          exec:
+            command:
+            - /bin/sh
+            - -c
+            - "celery -A workers.celery_worker.celery_app inspect ping --timeout=10"
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 12
+        securityContext:
+          allowPrivilegeEscalation: false
+          runAsNonRoot: true
+          runAsUser: 1000
+          capabilities:
+            drop:
+            - ALL
+      volumes:
+      - name: config-volume
+        configMap:
+          name: shrimp-counting-config
+      - name: storage-volume
+        persistentVolumeClaim:
+          claimName: shrimp-storage-pvc
+      - name: models-volume
+        persistentVolumeClaim:
+          claimName: shrimp-models-pvc
+      - name: logs-volume
+        persistentVolumeClaim:
+          claimName: shrimp-logs-pvc
+      securityContext:
+        fsGroup: 1000
+      nodeSelector:
+        kubernetes.io/os: linux
+        accelerator: nvidia-tesla-v100  # GPU node selector
+      tolerations:
+      - key: "nvidia.com/gpu"
+        operator: "Equal"
+        value: "present"
+        effect: "NoSchedule"
+      - key: "kubernetes.io/arch"
+        operator: "Equal"
+        value: "amd64"
+        effect: "NoSchedule"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shrimp-worker-service
+  namespace: shrimp-counting
+  labels:
+    app: shrimp-worker
+    component: worker
+spec:
+  type: ClusterIP
+  ports:
+  - name: metrics
+    port: 9102
+    targetPort: 9102
+    protocol: TCP
+  selector:
+    app: shrimp-worker
+    component: worker
+
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: shrimp-worker-hpa
+  namespace: shrimp-counting
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: shrimp-worker
+  minReplicas: 1
+  maxReplicas: 50
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 60
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 70
+  - type: Pods
+    pods:
+      metric:
+        name: redis_queue_length
+      target:
+        type: AverageValue
+        averageValue: "10"
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 600
+      policies:
+      - type: Percent
+        value: 25
+        periodSeconds: 120
+      - type: Pods
+        value: 2
+        periodSeconds: 120
+      selectPolicy: Max
+    scaleUp:
+      stabilizationWindowSeconds: 60
+      policies:
+      - type: Percent
+        value: 100
+        periodSeconds: 60
+      - type: Pods
+        value: 5
+        periodSeconds: 60
+      selectPolicy: Max
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: shrimp-worker-pdb
+  namespace: shrimp-counting
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: shrimp-worker
+      component: worker
+
+---
+apiVersion: v1
+kind: ServiceMonitor
+metadata:
+  name: shrimp-worker-metrics
+  namespace: shrimp-counting
+  labels:
+    app: shrimp-worker
+    component: worker
+spec:
+  selector:
+    matchLabels:
+      app: shrimp-worker
+      component: worker
+  endpoints:
+  - port: metrics
+    path: /metrics
+    interval: 30s

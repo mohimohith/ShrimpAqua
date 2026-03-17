@@ -1,0 +1,157 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shrimp-counting-config
+  namespace: shrimp-counting
+  labels:
+    app: shrimp-counting
+    component: config
+data:
+  # Application Configuration
+  CONFIG_JSON: |
+    {
+      "database": {
+        "path": "postgresql://postgres:password@postgres:5432/shrimp_counting",
+        "backup_interval_hours": 24,
+        "max_connections": 10
+      },
+      "storage": {
+        "base_path": "/app/data",
+        "upload_dir": "/app/data/uploads",
+        "results_dir": "/app/data/results",
+        "temp_dir": "/app/data/temp",
+        "max_file_size_mb": 500,
+        "cleanup_age_days": 30
+      },
+      "video": {
+        "supported_formats": [".mp4", ".avi", ".mov", ".mkv", ".wmv", ".flv", ".webm"],
+        "max_duration_seconds": 3600,
+        "min_resolution": [320, 240],
+        "max_resolution": [3840, 2160],
+        "default_fps": 30,
+        "default_frame_skip": 1
+      },
+      "model": {
+        "weights_path": "/app/models/yolov8n.pt",
+        "confidence_threshold": 0.5,
+        "iou_threshold": 0.5,
+        "device": "cuda",
+        "batch_size": 1,
+        "image_size": [640, 640]
+      },
+      "tracking": {
+        "track_buffer": 30,
+        "match_threshold": 0.8,
+        "max_age": 30,
+        "min_hits": 3,
+        "feature_extractor": "resnet50"
+      },
+      "counting": {
+        "temporal_window_size": 10,
+        "smoothing_factor": 0.8,
+        "enable_duplicate_removal": true,
+        "enable_temporal_averaging": true,
+        "min_track_lifetime": 5,
+        "max_count_variance": 0.1
+      },
+      "api": {
+        "host": "0.0.0.0",
+        "port": 8000,
+        "debug": false,
+        "secret_key": "your-secret-key-here",
+        "max_upload_size": 500,
+        "allowed_origins": ["*"],
+        "rate_limits": ["100 per hour", "10 per minute"],
+        "jwt_secret": "your-jwt-secret-here"
+      },
+      "worker": {
+        "max_concurrent_jobs": 4,
+        "job_timeout_minutes": 60,
+        "retry_attempts": 3,
+        "retry_delay_seconds": 30,
+        "queue_timeout_seconds": 300
+      },
+      "logging": {
+        "level": "INFO",
+        "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+        "file_path": "/app/logs/shrimp_counting.log",
+        "max_file_size_mb": 100,
+        "backup_count": 5,
+        "console_output": true
+      },
+      "monitoring": {
+        "enable_metrics": true,
+        "metrics_interval_seconds": 30,
+        "cpu_threshold_percent": 80,
+        "memory_threshold_percent": 80,
+        "disk_threshold_percent": 90,
+        "alert_email": "admin@example.com"
+      },
+      "notifications": {
+        "enabled": false,
+        "email_smtp_server": "smtp.example.com",
+        "email_smtp_port": 587,
+        "email_username": "your-email@example.com",
+        "email_password": "your-email-password",
+        "email_recipients": ["admin@example.com"]
+      },
+      "security": {
+        "enable_cors": true,
+        "cors_origins": ["*"],
+        "enable_rate_limiting": true,
+        "rate_limit_storage": "memory",
+        "enable_authentication": false,
+        "auth_type": "jwt"
+      },
+      "performance": {
+        "enable_caching": true,
+        "cache_type": "redis",
+        "cache_timeout_seconds": 300,
+        "enable_compression": true,
+        "compression_level": 6,
+        "max_memory_usage_mb": 2048
+      },
+      "development": {
+        "enable_debug": false,
+        "enable_profiling": false,
+        "profile_output": "/app/logs/profile.prof",
+        "test_mode": false
+      }
+    }
+
+  # Environment Variables
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  REDIS_DB: "0"
+  POSTGRES_HOST: "postgres"
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: "shrimp_counting"
+  POSTGRES_USER: "postgres"
+  CELERY_BROKER_URL: "redis://redis:6379/0"
+  CELERY_RESULT_BACKEND: "redis://redis:6379/0"
+  DATABASE_URL: "postgresql://postgres:password@postgres:5432/shrimp_counting"
+  
+  # Application Settings
+  API_HOST: "0.0.0.0"
+  API_PORT: "8000"
+  WORKER_CONCURRENCY: "4"
+  WORKER_MAX_TASKS_PER_CHILD: "100"
+  WORKER_PREFETCH_MULTIPLIER: "1"
+  
+  # Model Settings
+  MODEL_PATH: "/app/models/yolov8n.pt"
+  CONFIDENCE_THRESHOLD: "0.5"
+  IOU_THRESHOLD: "0.5"
+  BATCH_SIZE: "1"
+  IMAGE_SIZE: "640"
+  
+  # Storage Settings
+  STORAGE_PATH: "/app/data"
+  UPLOAD_PATH: "/app/data/uploads"
+  RESULTS_PATH: "/app/data/results"
+  TEMP_PATH: "/app/data/temp"
+  
+  # Monitoring Settings
+  METRICS_ENABLED: "true"
+  METRICS_PORT: "8001"
+  HEALTH_CHECK_PORT: "8002"

@@ -1,0 +1,42 @@
+[
+  {
+    "timestamp": "2026-03-17T12:00:00",
+    "test_name": "video_processing",
+    "video_path": "test1.mp4",
+    "video_duration_seconds": null,
+    "total_frames": null,
+    "video_processing_time": 2.5,
+    "average_inference_time_ms": null,
+    "fps": 30.0,
+    "gpu_utilization_percent": null,
+    "memory_usage_mb": null,
+    "peak_memory_usage_mb": null,
+    "cpu_usage_percent": null,
+    "gpu_memory_usage_mb": null,
+    "peak_gpu_memory_usage_mb": null,
+    "total_processing_time": null,
+    "frames_processed": null,
+    "success": true,
+    "error_message": null
+  },
+  {
+    "timestamp": "2026-03-17T12:01:00",
+    "test_name": "model_inference",
+    "video_path": null,
+    "video_duration_seconds": null,
+    "total_frames": null,
+    "video_processing_time": null,
+    "average_inference_time_ms": 20.5,
+    "fps": 45.0,
+    "gpu_utilization_percent": null,
+    "memory_usage_mb": null,
+    "peak_memory_usage_mb": null,
+    "cpu_usage_percent": null,
+    "gpu_memory_usage_mb": null,
+    "peak_gpu_memory_usage_mb": null,
+    "total_processing_time": null,
+    "frames_processed": null,
+    "success": true,
+    "error_message": null
+  }
+]

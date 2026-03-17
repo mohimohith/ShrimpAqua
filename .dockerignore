@@ -1,0 +1,178 @@
+# Git and version control
+.git
+.gitignore
+.gitattributes
+
+# Python cache and build artifacts
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info
+.pytest_cache
+.mypy_cache
+.coverage
+htmlcov/
+.tox/
+.nox/
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.log
+.pytest_cache/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Dataset and training data
+dataset/
+data/
+models/trained/
+weights/
+*.pth
+*.pt
+*.onnx
+*.pb
+*.tflite
+
+# Logs and temporary files
+logs/
+*.log
+temp/
+tmp/
+*.tmp
+*.temp
+
+# Documentation and examples
+docs/
+examples/
+README.md
+CHANGELOG.md
+LICENSE
+CONTRIBUTING.md
+
+# Testing files
+test_*.py
+*_test.py
+tests/
+pytest.ini
+tox.ini
+
+# Configuration files (local)
+.env
+.env.local
+.env.*.local
+config.local.json
+config.local.yaml
+local_settings.py
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv/
+.ENV/
+
+# Node.js (if any frontend assets)
+node_modules/
+package.json
+package-lock.json
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Docker files (to avoid recursive builds)
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# Backup files
+*.bak
+*.backup
+*.orig
+
+# Large media files
+*.mp4
+*.avi
+*.mov
+*.wmv
+*.flv
+*.webm
+*.mkv
+*.m4v
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.bmp
+*.tiff
+*.svg
+
+# Jupyter notebooks and outputs
+*.ipynb
+.ipynb_checkpoints/
+
+# Performance profiling
+*.prof
+profile_*.log
+
+# Security files
+*.key
+*.crt
+*.pem
+secrets/
+credentials/
+
+# Development tools
+.flake8
+.pylintrc
+.ruff_cache/
+black.toml
+pyproject.toml
+
+# CI/CD files (if not needed in container)
+.github/
+.gitlab-ci.yml
+.travis.yml
+appveyor.yml
+azure-pipelines.yml
+
+# Documentation build outputs
+_build/
+_site/
+docs/_build/
+
+# Temporary upload files
+uploads/
+storage/videos/
+storage/temp/
+
+# Development scripts
+scripts/dev_*
+scripts/local_*
+scripts/test_*
+
+# Performance monitoring
+*.stats
+*.metrics
+monitoring/
+
+# Debug files
+debug_*.log
+trace_*.log

@@ -1,0 +1,79 @@
+# Shrimp Counting System Configuration
+# This file contains all configuration settings for the shrimp counting system
+
+# Camera configuration
+camera:
+  fps: 30
+  resolution_width: 1920
+  resolution_height: 1080
+
+# Video processing configuration
+video_processing:
+  frames_to_extract: 1000
+  frame_sampling_method: "uniform"  # Options: uniform, temporal, keyframes
+
+# Model configuration
+model:
+  weights_path: "models/yolov8n-shrimp.pt"
+  input_image_size: [640, 640]  # [width, height]
+  confidence_threshold: 0.5
+  nms_threshold: 0.45
+
+# Object tracking configuration
+tracking:
+  tracker_type: "bytetrack"  # Options: bytetrack, sort, deepsort
+  iou_threshold: 0.5
+  min_track_length: 10
+
+# Counting configuration
+counting:
+  temporal_average_window: 20
+  duplicate_distance_threshold: 50.0  # pixels
+
+# System configuration
+system:
+  device: "cuda"  # Options: cpu, cuda
+  batch_size: 4
+
+# Storage configuration
+storage:
+  video_storage_path: "./data/videos"
+  result_storage_path: "./data/results"
+
+# API configuration
+api:
+  host: "0.0.0.0"
+  port: 5000
+
+# Optional: Advanced configuration
+advanced:
+  logging:
+    level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+    format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    file_path: "./logs/shrimp_counting.log"
+    max_file_size_mb: 100
+    backup_count: 5
+  
+  performance:
+    enable_caching: true
+    cache_timeout_seconds: 300
+    max_memory_usage_mb: 2048
+    enable_compression: true
+  
+  security:
+    enable_rate_limiting: true
+    rate_limit_requests_per_minute: 60
+    enable_authentication: false
+    jwt_secret: "your-jwt-secret-key"
+  
+  monitoring:
+    enable_metrics: true
+    metrics_interval_seconds: 30
+    cpu_threshold_percent: 80
+    memory_threshold_percent: 80
+    disk_threshold_percent: 90
+
+# Environment-specific overrides
+# These can be overridden by environment variables
+# Format: SECTION__KEY__SUBKEY
+# Example: CAMERA__FPS=60

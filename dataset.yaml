@@ -1,0 +1,21 @@
+# Dataset configuration for shrimp larvae detection
+# This file defines the dataset structure for YOLOv8 training
+
+# Path to dataset directory (relative to this file or absolute path)
+path: ./dataset
+
+# Train dataset path (relative to 'path' or absolute)
+train: images/train
+
+# Validation dataset path (relative to 'path' or absolute)  
+val: images/val
+
+# Test dataset path (optional, relative to 'path' or absolute)
+test: images/test
+
+# Class names
+names:
+  0: shrimp
+
+# Number of classes (automatically calculated from names, but can be specified)
+# nc: 1
